@@ -1,0 +1,646 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T&G GPT</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #171717;
+  --sidebar: #202020;
+  --panel: #262626;
+  --border: #353535;
+  --text: #f5f5f5;
+  --muted: #999;
+  --accent: #3978e8;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, "Malgun Gothic", sans-serif;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.app {
+  display: flex;
+  height: 100vh;
+}
+
+/* 사이드바 */
+
+.sidebar {
+  width: 265px;
+  background: var(--sidebar);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 18px 12px;
+  flex-shrink: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px;
+  margin-bottom: 25px;
+}
+
+.logo {
+  width: 39px;
+  height: 39px;
+  border-radius: 12px;
+  background: var(--accent);
+  display: grid;
+  place-items: center;
+  font-weight: bold;
+  font-size: 15px;
+}
+
+.brand-name {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.version {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 4px;
+}
+
+.new-chat {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  padding: 13px;
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: left;
+  font-size: 14px;
+}
+
+.new-chat:hover,
+.history-item:hover {
+  background: var(--panel);
+}
+
+.history-title {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 27px 8px 12px;
+}
+
+.history-list {
+  overflow-y: auto;
+  flex: 1;
+}
+
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 9px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  color: #ddd;
+  margin-bottom: 3px;
+}
+
+.history-item.active {
+  background: var(--panel);
+}
+
+.delete-chat {
+  color: #888;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.profile {
+  border-top: 1px solid var(--border);
+  padding: 16px 7px 5px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.profile-icon {
+  width: 33px;
+  height: 33px;
+  background: #444;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+/* 메인 화면 */
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.topbar {
+  height: 65px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 22px;
+  justify-content: space-between;
+}
+
+.topbar-title {
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.status {
+  color: #55c98a;
+  font-size: 12px;
+}
+
+.mobile-menu {
+  display: none;
+  background: none;
+  border: none;
+  color: white;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.chat-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 30px 20px 145px;
+}
+
+.welcome {
+  text-align: center;
+  margin: 12vh auto 40px;
+}
+
+.welcome-logo {
+  width: 65px;
+  height: 65px;
+  background: var(--accent);
+  border-radius: 20px;
+  margin: 0 auto 22px;
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+  font-weight: bold;
+}
+
+.welcome h1 {
+  font-size: 28px;
+  margin-bottom: 12px;
+}
+
+.welcome p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.messages {
+  max-width: 760px;
+  margin: auto;
+}
+
+.message {
+  display: flex;
+  gap: 13px;
+  margin-bottom: 28px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.message.user {
+  justify-content: flex-end;
+}
+
+.message-content {
+  max-width: 80%;
+  padding: 12px 16px;
+  border-radius: 15px;
+  font-size: 14px;
+}
+
+.user .message-content {
+  background: #303b50;
+}
+
+.assistant .message-content {
+  background: transparent;
+}
+
+.message-icon {
+  width: 31px;
+  height: 31px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+/* 입력창 */
+
+.input-container {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 20px;
+  background: linear-gradient(transparent, var(--bg) 25%);
+}
+
+.input-box {
+  max-width: 760px;
+  margin: auto;
+  background: var(--panel);
+  border: 1px solid #454545;
+  border-radius: 17px;
+  padding: 12px;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.input-box textarea {
+  flex: 1;
+  resize: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: white;
+  font-size: 14px;
+  padding: 8px;
+  max-height: 140px;
+  font-family: inherit;
+}
+
+.input-box textarea::placeholder {
+  color: #888;
+}
+
+.send-button {
+  width: 39px;
+  height: 39px;
+  border: none;
+  border-radius: 11px;
+  background: var(--accent);
+  color: white;
+  font-size: 18px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.send-button:hover {
+  background: #5590fa;
+}
+
+.notice {
+  text-align: center;
+  color: #777;
+  font-size: 11px;
+  margin-top: 12px;
+}
+
+/* 스마트폰 */
+
+@media(max-width: 650px) {
+  .sidebar {
+    position: fixed;
+    z-index: 10;
+    top: 0;
+    bottom: 0;
+    left: -280px;
+    transition: left .25s;
+  }
+
+  .sidebar.open {
+    left: 0;
+  }
+
+  .mobile-menu {
+    display: block;
+  }
+
+  .topbar {
+    padding: 0 15px;
+    gap: 12px;
+  }
+
+  .topbar-title {
+    flex: 1;
+  }
+
+  .chat-area {
+    padding: 20px 13px 135px;
+  }
+
+  .welcome h1 {
+    font-size: 23px;
+  }
+
+  .message-content {
+    max-width: 88%;
+  }
+
+  .input-container {
+    padding: 12px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+      <div class="logo">T&G</div>
+      <div>
+        <div class="brand-name">T&G GPT</div>
+        <div class="version">Version 0.8.4.2</div>
+      </div>
+    </div>
+
+    <button class="new-chat" onclick="newChat()">
+      ＋ 새 대화
+    </button>
+
+    <div class="history-title">대화 기록</div>
+    <div class="history-list" id="historyList"></div>
+
+    <div class="profile">
+      <div class="profile-icon">T&G</div>
+      <div>
+        <strong>T&G 개발팀</strong>
+        <div class="version">AI Chat Service</div>
+      </div>
+    </div>
+
+  </aside>
+
+  <main class="main">
+
+    <header class="topbar">
+      <button class="mobile-menu" onclick="toggleSidebar()">☰</button>
+      <div class="topbar-title">T&G GPT</div>
+      <div class="status">● 디자인 테스트</div>
+    </header>
+
+    <section class="chat-area" id="chatArea">
+
+      <div class="welcome" id="welcome">
+        <div class="welcome-logo">T&G</div>
+        <h1>무엇이든 물어보세요.</h1>
+        <p>T&G 개발팀이 만드는 한국어 인공지능</p>
+      </div>
+
+      <div class="messages" id="messages"></div>
+
+    </section>
+
+    <div class="input-container">
+
+      <div class="input-box">
+        <textarea
+          id="userInput"
+          rows="1"
+          placeholder="T&G GPT에게 메시지 보내기..."
+          onkeydown="handleKey(event)"
+        ></textarea>
+
+        <button class="send-button" onclick="sendMessage()">
+          ↑
+        </button>
+      </div>
+
+      <div class="notice">
+        T&G GPT는 현재 개발 및 테스트 중입니다.
+      </div>
+
+    </div>
+
+  </main>
+
+</div>
+
+<script>
+let chats = JSON.parse(
+  localStorage.getItem("tg_chats") || "[]"
+);
+
+let currentChat = null;
+
+function saveChats() {
+  localStorage.setItem(
+    "tg_chats",
+    JSON.stringify(chats)
+  );
+}
+
+function newChat() {
+  currentChat = Date.now();
+
+  chats.unshift({
+    id: currentChat,
+    title: "새 대화",
+    messages: []
+  });
+
+  saveChats();
+  renderChat();
+  renderHistory();
+
+  document.getElementById("userInput").focus();
+  document.getElementById("sidebar").classList.remove("open");
+}
+
+function getCurrentChat() {
+  return chats.find(c => c.id === currentChat);
+}
+
+function renderHistory() {
+  const list = document.getElementById("historyList");
+  list.innerHTML = "";
+
+  chats.forEach(chat => {
+    const item = document.createElement("div");
+    item.className =
+      "history-item" +
+      (chat.id === currentChat ? " active" : "");
+
+    const title = document.createElement("span");
+    title.textContent = chat.title;
+    title.style.flex = "1";
+    title.style.overflow = "hidden";
+    title.style.textOverflow = "ellipsis";
+    title.onclick = () => openChat(chat.id);
+
+    const del = document.createElement("button");
+    del.className = "delete-chat";
+    del.textContent = "×";
+    del.setAttribute("aria-label", "대화 삭제");
+    del.onclick = e => {
+      e.stopPropagation();
+      deleteChat(chat.id);
+    };
+
+    item.append(title, del);
+    list.appendChild(item);
+  });
+}
+
+function openChat(id) {
+  currentChat = id;
+  renderChat();
+  renderHistory();
+  document.getElementById("sidebar").classList.remove("open");
+}
+
+function deleteChat(id) {
+  chats = chats.filter(c => c.id !== id);
+
+  if (currentChat === id) {
+    currentChat = null;
+  }
+
+  saveChats();
+  renderHistory();
+  renderChat();
+}
+
+function renderChat() {
+  const chat = getCurrentChat();
+  const messages = document.getElementById("messages");
+  const welcome = document.getElementById("welcome");
+
+  messages.innerHTML = "";
+
+  if (!chat || chat.messages.length === 0) {
+    welcome.style.display = "block";
+    return;
+  }
+
+  welcome.style.display = "none";
+
+  chat.messages.forEach(message => {
+    addMessageElement(message.role, message.text);
+  });
+}
+
+function addMessageElement(role, text) {
+  const messages = document.getElementById("messages");
+
+  const row = document.createElement("div");
+  row.className = "message " + role;
+
+  if (role === "assistant") {
+    const icon = document.createElement("div");
+    icon.className = "message-icon";
+    icon.textContent = "T&G";
+    row.appendChild(icon);
+  }
+
+  const content = document.createElement("div");
+  content.className = "message-content";
+  content.textContent = text;
+
+  row.appendChild(content);
+  messages.appendChild(row);
+
+  document.getElementById("chatArea").scrollTop =
+    document.getElementById("chatArea").scrollHeight;
+}
+
+function sendMessage() {
+  const input = document.getElementById("userInput");
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  if (!currentChat) {
+    newChat();
+  }
+
+  const chat = getCurrentChat();
+
+  chat.messages.push({
+    role: "user",
+    text: text
+  });
+
+  if (chat.title === "새 대화") {
+    chat.title = text.slice(0, 25);
+  }
+
+  // 현재는 디자인 테스트용 응답
+  const reply =
+    "안녕하세요! T&G GPT입니다.\n\n" +
+    "현재 웹사이트는 디자인 테스트 버전입니다. " +
+    "다음 개발 단계에서 실제 T&G GPT AI 모델을 연결할 예정입니다.";
+
+  chat.messages.push({
+    role: "assistant",
+    text: reply
+  });
+
+  saveChats();
+  renderChat();
+  renderHistory();
+
+  input.value = "";
+  input.style.height = "auto";
+}
+
+function handleKey(event) {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
+  }
+}
+
+function toggleSidebar() {
+  document.getElementById("sidebar").classList.toggle("open");
+}
+
+document.getElementById("userInput").addEventListener(
+  "input",
+  function() {
+    this.style.height = "auto";
+    this.style.height = Math.min(this.scrollHeight, 140) + "px";
+  }
+);
+
+// 처음 실행
+renderHistory();
+renderChat();
+</script>
+
+</body>
+</html>
