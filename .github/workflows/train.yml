@@ -1,0 +1,32 @@
+
+name: Train T&G GPT Model
+
+on:
+  workflow_dispatch:
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 저장소 가져오기
+        uses: actions/checkout@v4
+
+      - name: Python 준비
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 라이브러리 설치
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch tokenizers
+
+      - name: 모델 학습
+        run: python train.py
+
+      - name: 모델 파일 저장
+        uses: actions/upload-artifact@v4
+        with:
+          name: tg-gpt-model
+          path: tg_gpt_083.pth
