@@ -1,0 +1,32 @@
+
+name: Build T&G GPT Tokenizer
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-tokenizer:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 저장소 가져오기
+        uses: actions/checkout@v4
+
+      - name: Python 준비
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 라이브러리 설치
+        run: |
+          python -m pip install --upgrade pip
+          pip install tokenizers
+
+      - name: 토크나이저 생성
+        run: python build_tokenizer.py
+
+      - name: 생성 파일 저장
+        uses: actions/upload-artifact@v4
+        with:
+          name: tg-gpt-tokenizer
+          path: tg_gpt_0824_tokenizer.json
